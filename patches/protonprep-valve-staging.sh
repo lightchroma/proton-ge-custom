@@ -1170,6 +1170,12 @@ apply_all_in_dir() {
     echo "WINE: -WAYLAND- winewayland: tell the Steam overlay bridge which surface shows the OpenGL frames"
     apply_patch "../patches/wine-hotfixes/pending/winewayland-tell-the-steam-overlay-bridge-which-surface-shows-the-opengl-frames.patch"
 
+    # LMDB / Path of Exile 2: Wine rejected oversized MEM_RESERVE file views (100 GiB view on 8 KiB
+    # data.mdb -> STATUS_INVALID_VIEW_SIZE -> "Access denied"), so the LMDB Shaders/Pipelines caches
+    # never opened and were recreated every launch. Upstream MR !8451 (grow mapped file on commit).
+    echo "WINE: -LMDB- ntdll, server: grow mapped file on commit (WineHQ MR !8451, ValveSoftware/wine#339)"
+    apply_patch "../patches/wine-hotfixes/pending/lmdb-grow-mapped-file-on-commit.patch"
+
     echo "WINE: RUN AUTOCONF TOOLS/MAKE_REQUESTS"
     autoreconf -f
     ./tools/make_requests
